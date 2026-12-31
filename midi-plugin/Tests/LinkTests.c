@@ -108,7 +108,7 @@ static double Now(void) { return (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         CHECK(ok && #cond);                                                                        \
     } while (0)
 
-static Link *Begin(bool present, int notReady) {
+static Link *BeginWith(bool present, int notReady, double hold, double drain) {
     LOCKED(u.present = present; u.notReady = notReady; u.isOpen = u.blocked = u.aborted = false;
            u.opens = u.closes = u.activity = u.drops = u.logs = 0;
            u.outCount = u.inCount = u.gotCount = 0);
@@ -117,14 +117,19 @@ static Link *Begin(bool present, int notReady) {
     const LinkSetup setup   = {.cables       = 3,
                                .activeOut    = 1 << 0 | 1 << 1,
                                .activeIn     = 1 << 2,
-                               .hold         = 0.3,
+                               .hold         = hold,
                                .retryHolding = 0.01,
                                .retry        = 0.05,
-                               .drain        = 0.6};
+                               .drain        = drain};
     Link *link              = LinkCreate(usb, events, setup);
     CHECK(link != NULL && LinkStart(link));
     return link;
 }
+// Short limits, for tests that reach them.
+static Link *Begin(bool present, int notReady) { return BeginWith(present, notReady, 0.3, 0.6); }
+// The plug-in's own limits, for tests in which everything must arrive. A slow
+// or busy Mac, such as GitHub's, can take longer than the short ones.
+static Link *BeginPatient(int notReady) { return BeginWith(true, notReady, 3, 5); }
 static void End(Link *link) {
     LinkStop(link);
     LinkDestroy(link);
@@ -140,7 +145,7 @@ static bool OutIs(const uint8_t *want, size_t count) {
 // MARK: Tests
 
 static void HoldsWhileConnecting(void) {
-    Link *link = Begin(true, 5);
+    Link *link = BeginPatient(5);
     LinkSend(link, 0, (const uint8_t[]){0xF0, 1}, 2);  // Cut in two, as players do.
     LinkSend(link, 0, (const uint8_t[]){2, 0xF7}, 2);
     Note(link, 1, 60);
@@ -151,7 +156,7 @@ static void HoldsWhileConnecting(void) {
 }
 
 static void SendsEverythingIfStoppedWhileConnecting(void) {
-    Link *link = Begin(true, 8);
+    Link *link = BeginPatient(8);
     Note(link, 0, 60);
     LinkStop(link);
     NOW(u.outCount == 4);
@@ -221,7 +226,7 @@ static void DropsWhenFull(void) {
 }
 
 static void StopSendsWhatIsQueued(void) {
-    Link *link = Begin(true, 0);
+    Link *link = BeginPatient(0);
     SOON(u.isOpen);
     LOCKED(u.blocked = true);
     usleep(20000);
@@ -295,7 +300,7 @@ static void *SendMany(void *p) {
     return NULL;
 }
 static void ThreadsDoNotMixTheirMessages(void) {
-    Link *link = Begin(true, 0);
+    Link *link = BeginPatient(0);
     SOON(u.isOpen);
     pthread_t t[3];
     void *a[3][2];
