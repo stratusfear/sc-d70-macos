@@ -180,9 +180,7 @@ frames more than the unit consumed, and nothing broke, so following the clock is
 necessary** by this test. It is still the design, because the surplus must eventually overflow the
 unit's buffer (size unknown), and it costs nothing.
 
-## MIDI later: a CoreMIDI plug-in
+## MIDI
 
-Worth doing after audio. Apple's MIDI server would load it, so no login item is needed, and the unit
-would show as a real device in Audio MIDI Setup. All ports can be offered: Synth A, Synth B, MIDI In
-and MIDI Out. Write it from Apple's `MIDIDriver.h` and our own code.
-Do audio first, because today the bridge is what configures the unit.
+Some tests above mention "the bridge", an earlier program that handled MIDI at the time. The MIDI plug-in in
+`midi-plugin` has since replaced it. The bridge's source is in `usb-descriptor-dump`.
