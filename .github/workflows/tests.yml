@@ -1,0 +1,27 @@
+# Runs the automatic tests on every change. They need no SC-D70 and install nothing.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Audio driver
+        run: make -C audio-driver check driver
+      - name: MIDI plug-in
+        if: ${{ !cancelled() }}
+        run: make -C midi-plugin check tools
+      - name: SC-D70 Monitor
+        if: ${{ !cancelled() }}
+        run: make -C monitor test app
+      - name: Descriptor tools
+        if: ${{ !cancelled() }}
+        run: swift test --package-path usb-descriptor-dump

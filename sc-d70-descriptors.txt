@@ -1,0 +1,43 @@
+DEVICE 12 01 10 01 FF 00 FF 08 82 05 0C 00 00 01 00 00 00 01
+configurations: 1
+currently configured: false
+
+CONFIGURATION INDEX 0 (159 bytes)
+0000  CONFIGURATION value=1 interfaces=3 totalLength=159 selfPowered=true maxPower=0mA
+      09 02 9F 00 03 01 00 C0 00
+0009  INTERFACE 0 alt=0 endpoints=0 class=FF/02/00
+      09 04 00 00 00 FF 02 00 00
+0012  INTERFACE 0 alt=1 endpoints=1 class=FF/02/00
+      09 04 00 01 01 FF 02 00 00
+001b  class-specific interface descriptor, subtype 0x01
+      07 24 01 00 00 01 00
+0022  UAC1 FORMAT_TYPE type=1 channels=2 bytesPerSample=2 bits=24 rates=48000
+      0B 24 02 01 02 02 18 01 80 BB 00
+002d  ENDPOINT 0x01 OUT isochronous/none maxPacket=312 interval=1
+      09 05 01 01 38 01 01 00 00
+0036  UAC1 ENDPOINT rateControl=false pitchControl=false
+      07 25 01 00 02 00 02
+003d  INTERFACE 1 alt=0 endpoints=0 class=FF/02/00
+      09 04 01 00 00 FF 02 00 00
+0046  INTERFACE 1 alt=1 endpoints=1 class=FF/02/00
+      09 04 01 01 01 FF 02 00 00
+004f  class-specific interface descriptor, subtype 0x01
+      07 24 01 00 00 01 00
+0056  UAC1 FORMAT_TYPE type=1 channels=2 bytesPerSample=2 bits=24 rates=48000
+      0B 24 02 01 02 02 18 01 80 BB 00
+0061  ENDPOINT 0x81 IN isochronous/none maxPacket=312 interval=1
+      09 05 81 01 38 01 01 00 00
+006a  UAC1 ENDPOINT rateControl=false pitchControl=false
+      07 25 01 00 02 00 00
+0071  INTERFACE 2 alt=0 endpoints=2 class=FF/FF/00
+      09 04 02 00 02 FF FF 00 00
+007a  ENDPOINT 0x02 OUT bulk maxPacket=32 interval=1
+      07 05 02 02 20 00 01
+0081  ENDPOINT 0x82 IN bulk maxPacket=32 interval=1
+      07 05 82 02 20 00 01
+0088  INTERFACE 2 alt=1 endpoints=2 class=FF/FF/00
+      09 04 02 01 02 FF FF 00 00
+0091  ENDPOINT 0x02 OUT bulk maxPacket=32 interval=1
+      07 05 02 02 20 00 01
+0098  ENDPOINT 0x82 IN interrupt maxPacket=32 interval=1
+      07 05 82 03 20 00 01
